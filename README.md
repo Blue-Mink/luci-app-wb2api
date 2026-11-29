@@ -1,40 +1,25 @@
 <p align="center">
-  <img alt="WB2API logo" src="https://img.shields.io/badge/WB2API-LuCI-5b5fc9?style=for-the-badge"><br/>
+  <img src="icon/wb2api.svg" width="96" alt="WB2API" /><br/>
 </p>
 
-<h1 align="center">luci-wb2api</h1>
+<h1 align="center">WB2API · LuCI 管理插件</h1>
 
 <p align="center">
-  在 iStoreOS / OpenWrt 的 LuCI 里管理 <a href="https://github.com/misakano7545/workbuddy2api-panel">wb2api-panel</a>：<br/>
-  看状态、查更新、一键升级、配置网关——服务 → WB2API
+  iStoreOS / OpenWrt 上管理 <a href="https://github.com/misakano7545/workbuddy2api-panel">wb2api-panel</a>：看状态、查更新、一键升级、配置网关 — 服务 → WB2API
 </p>
 
 <p align="center">
-  <img alt="Platform" src="https://img.shields.io/badge/Platform-iStoreOS%20%7C%20OpenWrt-7c3aed?style=flat-square">
   <img alt="LuCI" src="https://img.shields.io/badge/LuCI-JS%20view-00add8?style=flat-square">
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-111827?style=flat-square">
+  <img alt="Platform" src="https://img.shields.io/badge/Platform-iStoreOS%20%7C%20OpenWrt-7c3aed?style=flat-square">
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT-111827?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="#预览">预览</a> ·
   <a href="#功能">功能</a> ·
   <a href="#istores-系统配置要求">系统要求</a> ·
   <a href="#安装">安装</a> ·
-  <a href="#配置">配置</a>
-</p>
-
-## 预览
-
-<p align="center">
-  <img src="docs/screenshot-desktop.png" width="92%" alt="桌面端：服务状态 / 配置"/><br/>
-  <b>桌面端 · 服务状态 / 配置</b><br/>
-  标题左控件右同行 · 状态卡片 · 升级与配置入口
-</p>
-
-<p align="center">
-  <img src="docs/screenshot-mobile.png" width="46%" alt="移动端：状态 / 配置"/><br/>
-  <b>移动端 · 状态 / 配置</b><br/>
-  窄屏自适应 · 控件不溢出
+  <a href="#配置">配置</a> ·
+  <a href="#文件结构">文件结构</a>
 </p>
 
 ## 功能
@@ -96,9 +81,13 @@ luci-wb2api/
 ├── controller/wb2api.lua                          # 状态/更新/安装/配置同步端点
 ├── menu.d/luci-app-wb2api.json                    # 菜单注册 + 页面入口
 ├── htdocs/luci-static/resources/view/wb2api.js    # 页面视图（新版 JS 框架）
-└── docs/screenshot-*.png                          # 预览截图
+└── icon/wb2api.svg                                # 顶部图标
 ```
 
-## 许可
+## 许可与致谢
 
-MIT
+本项目遵循 [MIT License](LICENSE)。wb2api-panel 由 [misakano7545](https://github.com/misakano7545/workbuddy2api-panel) 开源，本插件仅提供 LuCI 管理界面。
+
+---
+
+<p align="center">Made with ❤️ by <a href="http://github.com:443/bluemink">bluemink</a></p>
