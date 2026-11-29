@@ -1,0 +1,8 @@
+config wb2api 'main'
+	option enabled '1'
+	option listen_port '7863'
+	option api_key 'REDACTED'
+	option auth_dir '/opt/wb2api/data/auths'
+	option state_file '/opt/wb2api/data/state.json'
+	option auto_update '0'
+	option check_interval '0'

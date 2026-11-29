@@ -1,4 +1,8 @@
-*.bak
-*.bak-*
-*.orig
-.DS_Store
+# 构建产物（发布到 Release，不进 git）
+.build/
+bin/
+*.apk
+
+# 临时/缓存
+__pycache__/
+*.pyc

@@ -1,93 +1,118 @@
 <p align="center">
-  <img src="icon/wb2api.png" width="96" alt="WB2API logo" /><br/>
+  <img src="icon/wb2api.png" width="120" alt="WB2API logo" />
 </p>
 
-<h1 align="center">WB2API · LuCI 管理插件</h1>
+<h1 align="center">luci-wb2api</h1>
 
 <p align="center">
-  iStoreOS / OpenWrt 上管理 <a href="https://github.com/misakano7545/workbuddy2api-panel">wb2api-panel</a>：看状态、查更新、一键升级、配置网关 — 服务 → WB2API
-</p>
-
-<p align="center">
-  <img alt="LuCI" src="https://img.shields.io/badge/LuCI-JS%20view-00add8?style=flat-square">
-  <img alt="Platform" src="https://img.shields.io/badge/Platform-iStoreOS%20%7C%20OpenWrt-7c3aed?style=flat-square">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT-111827?style=flat-square"></a>
+  <b>主程序 + LuCI 管理界面，单仓库一起构建，产出可安装的 apk 包</b>
 </p>
 
 <p align="center">
-  <a href="#功能">功能</a> ·
-  <a href="#istores-系统配置要求">系统要求</a> ·
-  <a href="#安装">安装</a> ·
-  <a href="#配置">配置</a> ·
-  <a href="#文件结构">文件结构</a>
+  <img src="https://img.shields.io/badge/OpenWrt-25.12%2B-blue" />
+  <img src="https://img.shields.io/badge/iStoreOS-25.12-green" />
+  <img src="https://img.shields.io/badge/apk-ADB%20format-orange" />
+  <img src="https://img.shields.io/badge/license-MIT-blue" />
 </p>
-
-## 功能
-
-| 能力 | 说明 |
-| --- | --- |
-| 服务状态 | 运行状态、当前/最新版本、更新是否可用、账号数、接口状态 |
-| 检查更新 | 调用面板 `/panel/api/update/check`，展示版本差异 |
-| 立即升级 | 调用面板原生 `/panel/api/update/install`（自带失败回滚），升级前自动备份二进制 |
-| 打开管理面板 | 新窗口打开 wb2api 自带面板 |
-| 配置管理 | 监听端口、API Key（password 类型）、账号目录、状态文件、自动更新、检查间隔（UCI） |
-| 自动更新同步 | 保存后把 `auto_update` 同步到面板 `update.auto_enabled`（面板原生每日 04:00 检查） |
-
-## iStoreOS 系统配置要求
-
-| 项 | 要求 |
-| --- | --- |
-| 系统 | iStoreOS / OpenWrt，LuCI 支持新版 JS 视图（`menu.d` 注册 + `htdocs/luci-static/resources/view` 加载） |
-| LuCI 模块 | `luci-base`（含 `luci.jsonc`、`luci.model.uci`、`luci.http`、`luci.sys`），默认已具备 |
-| 命令行 | `curl`（调用面板 API）、`jq`（同步自动更新时处理 JSON） |
-| Docker CLI | wb2api 跑在容器内时需装 `docker` 命令（读版本、统计账号、升级前备份）；宿主机直跑则不需要，但部分状态项不可用 |
-| 网络 | 面板与 LuCI 同机（插件走 `127.0.0.1:<port>`），`WB2_PORT` 默认 `7863` 需与 wb2api 实际端口一致 |
-| 权限 | 安装与缓存清理需 root |
-
-## 安装
-
-把三个文件按对应路径拷贝到 iStoreOS / OpenWrt：
-
-```sh
-mkdir -p /usr/lib/lua/luci/controller \
-         /usr/share/luci/menu.d \
-         /www/luci-static/resources/view
-
-cp controller/wb2api.lua             /usr/lib/lua/luci/controller/wb2api.lua
-cp menu.d/luci-app-wb2api.json       /usr/share/luci/menu.d/luci-app-wb2api.json
-cp htdocs/luci-static/resources/view/wb2api.js \
-                                     /www/luci-static/resources/view/wb2api.js
-
-rm -rf /tmp/luci-indexcache /tmp/luci-modulecache/   # 清 LuCI 缓存后刷新
-```
-
-菜单入口：**服务 → WB2API**。
-
-## 配置
-
-> [!IMPORTANT]
-> 打开 `controller/wb2api.lua`，把顶部 `WB2_KEY` 从占位符 `test_key` 改成你面板里实际的 API Key，否则状态/更新接口会鉴权失败。`test_key` 沿用上游 `config.example.json` 的默认值，不是真实密钥。
-
-```lua
-local WB2_KEY  = "test_key"   -- ← 改成你的真实 api_key
-```
-
-插件通过 `127.0.0.1:<port>` 访问面板；若 wb2api 在容器里用 host 网络（如本项目），同样可直接访问，无需改动。
-
-## 文件结构
-
-```
-luci-wb2api/
-├── controller/wb2api.lua                          # 状态/更新/安装/配置同步端点
-├── menu.d/luci-app-wb2api.json                    # 菜单注册 + 页面入口
-├── htdocs/luci-static/resources/view/wb2api.js    # 页面视图（新版 JS 框架）
-└── icon/wb2api.png                                # 顶部图标（WorkBuddy 官方 logo）
-```
-
-## 许可与致谢
-
-本项目遵循 [MIT License](LICENSE)。wb2api-panel 由 [misakano7545](https://github.com/misakano7545/workbuddy2api-panel) 开源，本插件仅提供 LuCI 管理界面。
 
 ---
 
-<p align="center">Made with ❤️ by <a href="http://github.com:443/bluemink">bluemink</a></p>
+## 这是什么
+
+[wb2api](https://github.com/misakano7545/workbuddy2api-panel) 是一个自托管的 OpenAI 兼容反向代理网关，把腾讯 WorkBuddy/CodeBuddy 账号包装成统一的 `/v1/chat/completions` 服务。
+
+**本仓库把两样东西合在一起，一次构建、一次安装：**
+
+1. **主程序**：wb2api 上游 Go 源码（完整镜像在 [`src/`](src/)，MIT 许可，保留原作者版权链）
+2. **管理界面**：LuCI 插件（状态显示、配置、原生升级入口，与 knock 同款新版 form 框架）
+
+产出一个 apk 包，`apk add` 后主程序和 LuCI 界面一起装好，服务自动启动。
+
+## 快速开始
+
+### 安装（用现成 apk）
+
+从 [Releases](releases) 下载 `luci-app-wb2api_*.apk`，传到设备上：
+
+```sh
+apk add --allow-untrusted luci-app-wb2api_*.apk
+/etc/init.d/wb2api enable
+/etc/init.d/wb2api start
+```
+
+LuCI 菜单：**服务 → WB2API**。管理面板：`http://<设备IP>:7863/panel/`。
+
+### 从源码构建
+
+一条命令，自动下载 Go 工具链 + OpenWrt SDK，编译并打包：
+
+```sh
+git clone <this-repo>
+cd luci-wb2api
+./build.sh                      # 默认版本 2026.11.29.1052
+./build.sh 2026.11.29.1052      # 指定版本
+```
+
+产物：`bin/luci-app-wb2api_<VERSION>_x86_64.apk`（ADB 格式）。
+
+也可用系统已装的工具链跳过下载：
+
+```sh
+BUILD_TOOLCHAIN=system ./build.sh
+```
+
+构建链：`Go 1.26.10 (CGO_ENABLED=0 静态编译) → wb2api 二进制 → OpenWrt SDK 的 apk mkpkg → ADB 格式 apk`。
+
+### 走 OpenWrt 原生构建系统
+
+`package/luci-app-wb2api/Makefile` 是标准 OpenWrt package 定义，可放进 SDK 的 `package/` 目录用 `make package/luci-app-wb2api/compile` 构建（需先把预编译二进制放进 `files/usr/bin/wb2api`）。
+
+## 仓库结构
+
+```
+.
+├── src/                          # 上游 wb2api Go 源码（完整镜像，MIT）
+│   ├── cmd/server/               # 主程序入口
+│   ├── internal/                 # 核心模块
+│   ├── go.mod / go.sum
+│   └── Dockerfile
+├── package/luci-app-wb2api/      # OpenWrt 包
+│   ├── Makefile                  # 标准 BuildPackage 定义
+│   └── files/                    # 落到设备的文件
+│       ├── usr/bin/wb2api        # 主程序（build.sh 编译产物）
+│       ├── etc/init.d/wb2api     # procd 服务
+│       ├── etc/config/wb2api     # UCI 配置
+│       ├── etc/wb2api/config.json# 主程序配置
+│       ├── usr/lib/lua/luci/controller/wb2api.lua
+│       ├── usr/share/luci/menu.d/luci-app-wb2api.json
+│       ├── usr/share/rpcd/acl.d/luci-app-wb2api.json
+│       └── www/luci-static/resources/view/wb2api.js
+├── build.sh                      # 一键构建脚本
+├── icon/wb2api.png               # 项目图标（WorkBuddy 官方 logo）
+└── LICENSE                       # MIT
+```
+
+## 配置
+
+UCI 配置在 `/etc/config/wb2api`：
+
+| 项 | 默认 | 说明 |
+|---|---|---|
+| `enabled` | 1 | 启用服务 |
+| `listen_port` | 7863 | 监听端口 |
+| `api_key` | — | API 密钥 / 面板密码（Bearer 令牌） |
+| `auth_dir` | /opt/wb2api/data/auths | 账号数据目录 |
+| `state_file` | /opt/wb2api/data/state.json | 状态文件 |
+| `auto_update` | 0 | 自动更新（面板每日 04:00） |
+| `check_interval` | 0 | 检查间隔（仅记录） |
+
+主程序自身配置在 `/etc/wb2api/config.json`（从上游 `config.example.json` 派生）。改完 `api_key` 记得两边同步。
+
+⚠️ 安全提醒：wb2api 官方已限制反代，继续使用有封号风险；默认密码请务必修改。
+
+## 来源与许可
+
+- 主程序源码镜像自 [misakano7545/workbuddy2api-panel](https://github.com/misakano7545/workbuddy2api-panel)（HEAD `b8c466d`），MIT 许可。
+  版权链：Sliverkiss → linguo2625469 → misakano7545，完整 LICENSE 见 [`src/LICENSE`](src/LICENSE)。
+- LuCI 管理界面为本仓库原创。
+- 项目整体遵循 [MIT](LICENSE)。
