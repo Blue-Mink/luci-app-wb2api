@@ -4,7 +4,14 @@ iStoreOS / OpenWrt 上的 [wb2api-panel](https://github.com/misakano7545/workbud
 
 在 LuCI「服务 → WB2API」里查看网关实时状态、检查/安装更新、并管理基础配置（监听端口、API Key、账号目录、状态文件、自动更新等）。
 
-本插件沿用 LuCI 新版 JS 表单框架（`form.Map` / `NamedSection`），与 knock 插件同款，标题左控件右、同一行，适配桌面与移动端。
+## iStoreOS 系统配置要求
+
+- **系统**：iStoreOS / OpenWrt，LuCI 需支持新版 JS 视图框架（`menu.d` 注册 + `htdocs/luci-static/resources/view` 加载）。
+- **LuCI 模块**：`luci-base`（含 `luci.jsonc`、`luci.model.uci`、`luci.http`、`luci.sys`），iStoreOS 默认已具备。
+- **命令行依赖**：`curl`（调用面板 API）、`jq`（同步自动更新配置时处理 JSON）。
+- **Docker CLI**：若 wb2api 运行在 Docker 容器内，需安装 `docker` 命令行工具——插件用它读取版本、统计账号数、升级前备份二进制；若 wb2api 直接跑在宿主机上，则无需 Docker，但状态区的部分统计项会不可用。
+- **网络**：面板与 LuCI 需在同一台机器（插件通过 `127.0.0.1:<port>` 访问面板 API）；确认 `WB2_PORT`（默认 `7863`）与 wb2api 实际监听端口一致。
+- **权限**：需 root 权限执行安装与缓存清理。
 
 ## 功能
 
