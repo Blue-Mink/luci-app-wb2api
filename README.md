@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon/wb2api.svg" width="96" alt="WB2API" /><br/>
+  <img src="icon/wb2api.png" width="96" alt="WB2API logo" /><br/>
 </p>
 
 <h1 align="center">WB2API · LuCI 管理插件</h1>
@@ -81,7 +81,7 @@ luci-wb2api/
 ├── controller/wb2api.lua                          # 状态/更新/安装/配置同步端点
 ├── menu.d/luci-app-wb2api.json                    # 菜单注册 + 页面入口
 ├── htdocs/luci-static/resources/view/wb2api.js    # 页面视图（新版 JS 框架）
-└── icon/wb2api.svg                                # 顶部图标
+└── icon/wb2api.png                                # 顶部图标（WorkBuddy 官方 logo）
 ```
 
 ## 许可与致谢
