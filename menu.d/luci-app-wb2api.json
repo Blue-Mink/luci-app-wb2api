@@ -1,0 +1,10 @@
+{
+	"admin/services/wb2api": {
+		"title": "WB2API",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "wb2api"
+		}
+	}
+}
