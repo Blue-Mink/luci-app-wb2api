@@ -20,7 +20,8 @@ set -u
 # ---------- 可配置项 ----------
 VER="${VER:-2026.12.07.1}"
 PORT="${1:-7865}"
-MD5="${MD5:-501aec7e308bff1748d3a035ff926596}"
+MD5_DEFAULT="501aec7e308bff1748d3a035ff926596"
+MD5="${MD5:-$MD5_DEFAULT}"
 BASE="${BASE:-https://github.com/Blue-Mink/luci-app-wb2api/releases/download}"
 PANEL_IP="${PANEL_IP:-$(uci get network.lan.ipaddr 2>/dev/null || echo 127.0.0.1)}"
 PKG="luci-app-wb2api_${VER}_x86_64.apk"
@@ -43,11 +44,24 @@ else
   die "系统里没有 curl 或 wget"
 fi
 
-# 2) 校验（防止下载损坏；升级版本时请同步改 MD5 或传 MD5=xxx）
+# 2) 校验（防止下载损坏；优先级：MD5 环境变量 > Release 同名 .md5 > 内置默认值；MD5=skip 跳过）
 log "2/6 校验 md5"
-got=$(md5sum "$TMP" 2>/dev/null | cut -d' ' -f1)
-[ "$got" = "$MD5" ] || { rm -f "$TMP"; die "md5 不符：期望 ${MD5}，实际 ${got}"; }
-log "     md5 OK (${got})"
+if [ "$MD5" = "skip" ]; then
+  log "     跳过 md5 校验（MD5=skip）"
+else
+  got=$(md5sum "$TMP" 2>/dev/null | cut -d' ' -f1)
+  check_md5="$MD5"
+  # 尝试从 Release 附带同名 .md5 文件读取真实值（CI 发布时自动生成，最可靠）
+  if [ "$check_md5" = "$MD5_DEFAULT" ] && command -v curl >/dev/null 2>&1; then
+    remote_md5=$(curl -fsSL -m 10 "${URL}.md5" 2>/dev/null | tr -d '[:space:]')
+    case "$remote_md5" in
+      *[!0-9a-fA-F]*|'') ;;
+      *) check_md5="$remote_md5"; log "     使用 Release 提供的 md5" ;;
+    esac
+  fi
+  [ "$got" = "$check_md5" ] || { rm -f "$TMP"; die "md5 不符：期望 ${check_md5}，实际 ${got}（升级时传 MD5=xxx 或 MD5=skip）"; }
+  log "     md5 OK (${got})"
+fi
 
 # 3) 安装（配置已存在时 apk 报 "1 error" 但不影响装包，吞掉后再核验注册状态）
 log "3/6 安装 apk"

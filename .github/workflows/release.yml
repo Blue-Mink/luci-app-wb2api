@@ -1,0 +1,128 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号（如 2026.12.07.1）'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: 构建 ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64
+          - aarch64_cortex-a53
+          - arm_cortex-a7_neon-vfpv4
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 缓存工具链与 SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/go
+            .build/sdk-${{ matrix.target }}
+          key: toolchain-${{ matrix.target }}-${{ hashFiles('build.sh') }}
+
+      - name: 安装 zstandard
+        run: sudo apt-get update && sudo apt-get install -y zstd
+
+      - name: 构建 apk + ipk
+        env:
+          TARGET: ${{ matrix.target }}
+          SOURCE_DATE_EPOCH: "1735689600"
+        run: |
+          VER="${{ github.event.inputs.version || github.ref_name }}"
+          VER="${VER#v}"
+          ./build.sh "$VER"
+
+      - name: 校验产物无敏感信息
+        run: |
+          set -e
+          for f in bin/*.apk bin/*.ipk; do
+            if strings "$f" | grep -qE 'test_key|192\.168\.3\.'; then
+              echo "::error::$f 含敏感信息！"; exit 1
+            fi
+          done
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.target }}
+          path: bin/*
+          if-no-files-found: error
+
+  release:
+    name: 创建 Release
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载全部构建产物
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: 生成校验和与 Release 说明
+        id: meta
+        run: |
+          set -e
+          cd dist
+          VER="${{ github.event.inputs.version || github.ref_name }}"
+          VER="${VER#v}"
+          {
+            echo "## luci-app-wb2api v${VER}"
+            echo
+            echo "WorkBuddy 转 OpenAI 网关 + LuCI 管理界面。每架构同时提供 apk 与 ipk，主程序逐字节一致。"
+            echo
+            echo "### 安装"
+            echo
+            echo '- 新版 OpenWrt 25.12+ / iStoreOS：`apk add --allow-untrusted luci-app-wb2api_*.apk`'
+            echo '- 老版 opkg：`opkg install luci-app-wb2api_*.ipk`'
+            echo
+            echo "### sha256"
+            echo
+            echo "| 文件 | sha256 |"
+            echo "| --- | --- |"
+            for f in *.apk *.ipk; do
+              printf '| %s | \`%s\` |\n' "$f" "$(sha256sum "$f" | cut -d' ' -f1)"
+            done
+          } > ../RELEASE_BODY.md
+          # x86 apk 的真实 md5，供一键脚本校验
+          X86_MD5=$(md5sum luci-app-wb2api_${VER}_x86_64.apk | cut -d' ' -f1)
+          echo "x86_md5=$X86_MD5" >> "$GITHUB_OUTPUT"
+
+      - name: 生成校验和文件（供 install 脚本读取真实 md5）
+        run: |
+          set -e
+          cd dist
+          for f in *.apk *.ipk; do
+            md5sum "$f" | cut -d' ' -f1 > "${f}.md5"
+            sha256sum "$f" | cut -d' ' -f1 > "${f}.sha256"
+          done
+          cat *.sha256 > checksums.txt
+
+      - name: 创建 Release 并上传产物
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER="${{ github.event.inputs.version || github.ref_name }}"
+          VER="${VER#v}"
+          gh release create "$VER" \
+            dist/*.apk dist/*.ipk dist/*.md5 dist/*.sha256 dist/checksums.txt \
+            --title "v${VER} — apk+ipk 三架构" \
+            --notes-file RELEASE_BODY.md
+          echo "一键脚本应使用的 x86 apk md5: ${{ steps.meta.outputs.x86_md5 }}"
