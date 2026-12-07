@@ -32,17 +32,46 @@ CONF="/etc/wb2api/config.json"
 log() { echo "[wb2api] $*"; }
 die() { echo "[wb2api] 错误: $*" >&2; exit 1; }
 
+# 统一的 HTTP GET：curl 优先，其次 wget；两种工具下所有网络步骤都能工作
+# 用法：http_get <url> [-o <file>] [-m <秒>]
+http_get() {
+  url=$1; shift
+  out=""; timeout="10"
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -o) out=$2; shift 2 ;;
+      -m) timeout=$2; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  if [ -n "$HAS_CURL" ]; then
+    if [ -n "$out" ]; then
+      curl -fsSL -m "$timeout" -o "$out" "$url"
+    else
+      curl -fsSL -m "$timeout" "$url"
+    fi
+  else
+    if [ -n "$out" ]; then
+      wget -q -T "$timeout" -O "$out" "$url"
+    else
+      wget -q -T "$timeout" -O - "$url"
+    fi
+  fi
+}
+
+if command -v curl >/dev/null 2>&1; then
+  HAS_CURL=1
+elif command -v wget >/dev/null 2>&1; then
+  HAS_CURL=""
+else
+  die "系统里需要 curl 或 wget 之一"
+fi
+
 log "开始安装 wb2api v${VER}，目标端口 ${PORT}"
 
 # 1) 下载
 log "1/6 下载 ${URL}"
-if command -v curl >/dev/null 2>&1; then
-  curl -fsSL -o "$TMP" "$URL" || die "下载失败（检查网络是否可达、GitHub Release 版本是否存在）"
-elif command -v wget >/dev/null 2>&1; then
-  wget -q -O "$TMP" "$URL" || die "下载失败"
-else
-  die "系统里没有 curl 或 wget"
-fi
+http_get "$URL" -o "$TMP" -m 60 || die "下载失败（检查网络是否可达、GitHub Release 版本是否存在）"
 
 # 2) 校验（防止下载损坏；优先级：MD5 环境变量 > Release 同名 .md5 > 内置默认值；MD5=skip 跳过）
 log "2/6 校验 md5"
@@ -52,8 +81,8 @@ else
   got=$(md5sum "$TMP" 2>/dev/null | cut -d' ' -f1)
   check_md5="$MD5"
   # 尝试从 Release 附带同名 .md5 文件读取真实值（CI 发布时自动生成，最可靠）
-  if [ "$check_md5" = "$MD5_DEFAULT" ] && command -v curl >/dev/null 2>&1; then
-    remote_md5=$(curl -fsSL -m 10 "${URL}.md5" 2>/dev/null | tr -d '[:space:]')
+  if [ "$check_md5" = "$MD5_DEFAULT" ]; then
+    remote_md5=$(http_get "${URL}.md5" -m 10 2>/dev/null | tr -d '[:space:]')
     case "$remote_md5" in
       *[!0-9a-fA-F]*|'') ;;
       *) check_md5="$remote_md5"; log "     使用 Release 提供的 md5" ;;
@@ -95,7 +124,7 @@ sleep 4
 
 # 6) 验证
 log "6/6 健康检查"
-health=$(curl -s -m5 "http://127.0.0.1:${PORT}/healthz" 2>/dev/null)
+health=$(http_get "http://127.0.0.1:${PORT}/healthz" -m 5 2>/dev/null)
 [ -n "$health" ] || die "healthz 无响应，服务可能没起来"
 echo "$health" | grep -q '"service"' || die "healthz 返回异常：${health}"
 log "healthz: ${health}"
