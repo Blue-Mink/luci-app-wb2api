@@ -34,14 +34,14 @@
 1. **主程序**：wb2api 上游 Go 源码（完整镜像在 [`src/`](src/)，MIT 许可，保留原作者版权链）
 2. **管理界面**：LuCI 插件（状态显示、配置、原生升级入口）
 
-产出一个 apk 包，`apk add` 后主程序和 LuCI 界面一起装好。
+产出 apk + ipk 两种包（每架构各一份），apk 用 `apk add`、ipk 用 `opkg install`，主程序和 LuCI 界面一起装好。
 
 ## 安装
 
 | # | 做什么 | 说明 |
 | --- | --- | --- |
-| 1 | 下载 apk | 从 [Releases](releases) 取 `luci-app-wb2api_*.apk`，或用下方一键脚本自动下载 |
-| 2 | 安装 | `apk add --allow-untrusted luci-app-wb2api_*.apk`；已存在配置不会被覆盖 |
+| 1 | 下载包 | 从 [Releases](releases) 取 `luci-app-wb2api_*.apk`（新版 apk 体系）或 `luci-app-wb2api_*.ipk`（老版 opkg 体系），三种架构按设备选；也可用下方一键脚本自动下载 apk |
+| 2 | 安装 | apk：`apk add --allow-untrusted luci-app-wb2api_*.apk`；ipk：`opkg install luci-app-wb2api_*.ipk`；已存在配置不会被覆盖 |
 | 3 | 改端口 | 监听端口由 `/etc/wb2api/config.json` 的 `listen` 字段决定（默认 `0.0.0.0:7863`），UCI 的 `listen_port` 仅供页面显示 |
 | 4 | 启动 | `chmod +x /etc/init.d/wb2api && /etc/init.d/wb2api start`，不 enable 则不做开机自启 |
 | 5 | 打开面板 | LuCI 菜单 **服务 → WB2API**；管理面板 `http://<设备IP>:7863/panel/` |
@@ -119,18 +119,30 @@ UCI 配置在 `/etc/config/wb2api`（可用 `uci show wb2api` 查看）：
 
 ## 从源码构建
 
-一条命令，自动下载 Go 工具链 + OpenWrt SDK，编译并打包：
+一条命令，自动下载 Go 工具链 + OpenWrt SDK，编译并打包。默认 x86_64，另可交叉编译两个 ARM 架构：
 
 ```bash
 git clone http://github.com:443/bluemink/luci-app-wb2api.git
 cd luci-app-wb2api
-./build.sh                      # 默认版本 2026.12.07.1
-./build.sh 2026.12.07.1      # 指定版本
+./build.sh                                          # 默认 x86_64，版本 2026.12.07.1
+TARGET=aarch64_cortex-a53 ./build.sh 2026.12.07.1  # arm64（armsr/armv8）
+TARGET=arm_cortex-a7_neon-vfpv4 ./build.sh 2026.12.07.1  # armv7（armsr/armv7 eabi）
 ```
 
-产物：`bin/luci-app-wb2api_<VERSION>_x86_64.apk`（ADB 格式）。
+产物：`bin/luci-app-wb2api_<VERSION>_<TARGET>.apk`（ADB 格式）和 `bin/luci-app-wb2api_<VERSION>-r1_<TARGET>.ipk`（opkg 格式）——**每个架构同时产出 apk + ipk 两种包**，按需选用：
 
-也可用系统已装的工具链跳过下载：
+- **apk**：新版 iStoreOS / OpenWrt 25.12+（`apk add --allow-untrusted xxx.apk`）
+- **ipk**：老版 OpenWrt / opkg 体系（`opkg install xxx.ipk`）
+
+支持三种 `TARGET`：
+
+| TARGET | 架构 | 适用设备 |
+| --- | --- | --- |
+| `x86_64`（默认） | x86_64 | iStoreOS x86 真机（N3700 等） |
+| `aarch64_cortex-a53` | arm64 | 通用 64 位 ARM |
+| `arm_cortex-a7_neon-vfpv4` | armv7 | 通用 32 位 ARM |
+
+各架构 SDK 独立下载到 `.build/sdk-<TARGET>/`，Go 交叉编译（`CGO_ENABLED=0` 纯静态，无需 C 工具链）。也可用系统已装的工具链跳过下载（仅 x86_64）：
 
 ```bash
 BUILD_TOOLCHAIN=system ./build.sh
