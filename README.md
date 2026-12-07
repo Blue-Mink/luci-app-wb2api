@@ -59,7 +59,7 @@
 
 ```bash
 curl -fsSL -o /root/install-wb2api.sh \
-  http://github.com:443/bluemink/luci-app-wb2api/raw/branch/main/install-wb2api.sh
+  https://raw.githubusercontent.com/Blue-Mink/luci-app-wb2api/main/install-wb2api.sh
 chmod +x /root/install-wb2api.sh
 
 sh /root/install-wb2api.sh            # 默认端口 7865
@@ -72,7 +72,7 @@ sh /root/install-wb2api.sh 7870       # 指定端口
 VER=<新版本> MD5=<新md5> sh /root/install-wb2api.sh 7865
 ```
 
-脚本做 6 件事：① 从 Gitea Release 下载 apk → ② md5 校验（不符立即中止）→ ③ `apk add --allow-untrusted` 安装 → ④ 改 `/etc/wb2api/config.json` 的 `listen` 到目标端口并同步 UCI → ⑤ `chmod +x` + 启动/重启 → ⑥ `/healthz` 健康检查并打印面板地址。
+脚本做 6 件事：① 从 GitHub Release 下载 apk → ② md5 校验（不符立即中止）→ ③ `apk add --allow-untrusted` 安装 → ④ 改 `/etc/wb2api/config.json` 的 `listen` 到目标端口并同步 UCI → ⑤ `chmod +x` + 启动/重启 → ⑥ `/healthz` 健康检查并打印面板地址。
 
 > [!TIP]
 > `apk add` 不支持直接传 URL（会报 `no such package`），所以一键脚本是「curl 下载 + apk add 本地文件」的组合。重复执行只是重启服务几秒，不会重装或冲掉账号配置。
@@ -122,7 +122,7 @@ UCI 配置在 `/etc/config/wb2api`（可用 `uci show wb2api` 查看）：
 一条命令，自动下载 Go 工具链 + OpenWrt SDK，编译并打包。默认 x86_64，另可交叉编译两个 ARM 架构：
 
 ```bash
-git clone http://github.com:443/bluemink/luci-app-wb2api.git
+git clone https://github.com/Blue-Mink/luci-app-wb2api.git
 cd luci-app-wb2api
 ./build.sh                                          # 默认 x86_64，版本 2026.12.07.1
 TARGET=aarch64_cortex-a53 ./build.sh 2026.12.07.1  # arm64（armsr/armv8）
@@ -180,4 +180,4 @@ BUILD_TOOLCHAIN=system ./build.sh
 
 ---
 
-<p align="center">如果觉得好用，顺手点个 ⭐ Star 支持一下！<br/>Made with ❤️ by <a href="http://github.com:443/bluemink">Blue-Mink</a></p>
+<p align="center">如果觉得好用，顺手点个 ⭐ Star 支持一下！<br/>Made with ❤️ by <a href="https://github.com/Blue-Mink">Blue-Mink</a></p>

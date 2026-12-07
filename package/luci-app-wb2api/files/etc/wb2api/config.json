@@ -1,6 +1,6 @@
 {
   "listen": "0.0.0.0:7863",
-  "api_key": "REDACTED",
+  "api_key": "test_key",
   "auth_dir": "/opt/wb2api/data/auths",
   "state_file": "/opt/wb2api/data/state.json",
   "dns_servers": [],

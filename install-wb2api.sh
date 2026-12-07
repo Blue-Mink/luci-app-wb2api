@@ -20,9 +20,9 @@ set -u
 # ---------- 可配置项 ----------
 VER="${VER:-2026.12.07.1}"
 PORT="${1:-7865}"
-MD5="${MD5:-a0bec1ffaf679375f5b6ec0f0779d220}"
-BASE="${BASE:-http://github.com:443/bluemink/luci-app-wb2api/releases/download}"
-PANEL_IP="${PANEL_IP:-127.0.0.1}"
+MD5="${MD5:-501aec7e308bff1748d3a035ff926596}"
+BASE="${BASE:-https://github.com/Blue-Mink/luci-app-wb2api/releases/download}"
+PANEL_IP="${PANEL_IP:-$(uci get network.lan.ipaddr 2>/dev/null || echo 127.0.0.1)}"
 PKG="luci-app-wb2api_${VER}_x86_64.apk"
 URL="${BASE}/v${VER}/${PKG}"
 TMP="/tmp/wb2api-install-$$.apk"
@@ -36,7 +36,7 @@ log "开始安装 wb2api v${VER}，目标端口 ${PORT}"
 # 1) 下载
 log "1/6 下载 ${URL}"
 if command -v curl >/dev/null 2>&1; then
-  curl -fsSL -o "$TMP" "$URL" || die "下载失败（检查 Gitea 是否可达、版本是否存在）"
+  curl -fsSL -o "$TMP" "$URL" || die "下载失败（检查网络是否可达、GitHub Release 版本是否存在）"
 elif command -v wget >/dev/null 2>&1; then
   wget -q -O "$TMP" "$URL" || die "下载失败"
 else
