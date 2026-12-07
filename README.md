@@ -138,7 +138,7 @@ TARGET=arm_cortex-a7_neon-vfpv4 ./build.sh 2026.12.07.1  # armv7（armsr/armv7 e
 
 | TARGET | 架构 | 适用设备 |
 | --- | --- | --- |
-| `x86_64`（默认） | x86_64 | iStoreOS x86 真机（N3700 等） |
+| `x86_64`（默认） | x86_64 | x86-64 设备（OpenWrt / iStoreOS） |
 | `aarch64_cortex-a53` | arm64 | 通用 64 位 ARM |
 | `arm_cortex-a7_neon-vfpv4` | armv7 | 通用 32 位 ARM |
 
