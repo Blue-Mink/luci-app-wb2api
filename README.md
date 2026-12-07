@@ -2,7 +2,7 @@
   <img src="icon/wb2api.png" width="96" alt="WB2API" /><br/>
 </p>
 
-<h1 align="center">luci-wb2api</h1>
+<h1 align="center">luci-app-wb2api</h1>
 
 <p align="center">
   主程序 + LuCI 管理界面，单仓库一起构建 — 把 WorkBuddy 账号包装成 OpenAI 兼容网关，一条命令装好
@@ -59,7 +59,7 @@
 
 ```bash
 curl -fsSL -o /root/install-wb2api.sh \
-  http://github.com:443/bluemink/luci-wb2api/raw/branch/main/install-wb2api.sh
+  http://github.com:443/bluemink/luci-app-wb2api/raw/branch/main/install-wb2api.sh
 chmod +x /root/install-wb2api.sh
 
 sh /root/install-wb2api.sh            # 默认端口 7865
@@ -122,8 +122,8 @@ UCI 配置在 `/etc/config/wb2api`（可用 `uci show wb2api` 查看）：
 一条命令，自动下载 Go 工具链 + OpenWrt SDK，编译并打包：
 
 ```bash
-git clone http://github.com:443/bluemink/luci-wb2api.git
-cd luci-wb2api
+git clone http://github.com:443/bluemink/luci-app-wb2api.git
+cd luci-app-wb2api
 ./build.sh                      # 默认版本 2026.11.29.1052
 ./build.sh 2026.11.29.1052      # 指定版本
 ```
@@ -164,7 +164,7 @@ BUILD_TOOLCHAIN=system ./build.sh
 
 ## 许可与致谢
 
-主程序源码镜像自 [misakano7545/workbuddy2api-panel](https://github.com/misakano7545/workbuddy2api-panel)（HEAD `b8c466d`），MIT 许可；版权链 Sliverkiss → linguo2625469 → misakano7545，完整 LICENSE 见 [`src/LICENSE`](src/LICENSE)。LuCI 管理界面与一键安装脚本为本仓库原创。项目整体遵循 [MIT License](LICENSE)。
+主程序源码镜像自 [misakano7545/workbuddy2api-panel](https://github.com/misakano7545/workbuddy2api-panel)（HEAD `b519ceb`），MIT 许可；版权链 Sliverkiss → linguo2625469 → misakano7545，完整 LICENSE 见 [`src/LICENSE`](src/LICENSE)。LuCI 管理界面与一键安装脚本为本仓库原创。项目整体遵循 [MIT License](LICENSE)。
 
 ---
 

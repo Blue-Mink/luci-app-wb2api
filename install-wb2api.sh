@@ -21,7 +21,7 @@ set -u
 VER="${VER:-2026.11.29.1052}"
 PORT="${1:-7865}"
 MD5="${MD5:-ec6a2e72de538afe190497ba47fbc2e9}"
-BASE="${BASE:-http://github.com:443/bluemink/luci-wb2api/releases/download}"
+BASE="${BASE:-http://github.com:443/bluemink/luci-app-wb2api/releases/download}"
 PANEL_IP="${PANEL_IP:-127.0.0.1}"
 PKG="luci-app-wb2api_${VER}_x86_64.apk"
 URL="${BASE}/v${VER}/${PKG}"
