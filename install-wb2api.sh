@@ -20,12 +20,12 @@ set -u
 # ---------- 可配置项 ----------
 VER="${VER:-2026.12.07.1}"
 PORT="${1:-7865}"
-MD5_DEFAULT="501aec7e308bff1748d3a035ff926596"
+MD5_DEFAULT="a77f55551fdcf14de4afa2ec06569a17"
 MD5="${MD5:-$MD5_DEFAULT}"
 BASE="${BASE:-https://github.com/Blue-Mink/luci-app-wb2api/releases/download}"
 PANEL_IP="${PANEL_IP:-$(uci get network.lan.ipaddr 2>/dev/null || echo 127.0.0.1)}"
 PKG="luci-app-wb2api_${VER}_x86_64.apk"
-URL="${BASE}/v${VER}/${PKG}"
+URL="${BASE}/${VER}/${PKG}"
 TMP="/tmp/wb2api-install-$$.apk"
 CONF="/etc/wb2api/config.json"
 
