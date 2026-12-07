@@ -61,7 +61,11 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
           SOURCE_DATE_EPOCH: "1735689600"   # 固定时间戳，保证可复现
-        run: ./build.sh "${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}"
+        run: |
+          # 非 tag push 用合法版本号（apk version 字段必须是数字点分格式）
+          VER="${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-ci' }}"
+          VER="${VER#v}"
+          ./build.sh "$VER"
 
       - name: 校验产物无敏感信息
         run: |

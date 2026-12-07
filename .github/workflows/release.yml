@@ -121,7 +121,10 @@ jobs:
         run: |
           VER="${{ github.event.inputs.version || github.ref_name }}"
           VER="${VER#v}"
-          gh release create "$VER" \
+          # tag 用完整 ref_name（带 v），与 install-wb2api.sh 的下载 URL 一致
+          TAG="${{ github.event.inputs.version || github.ref_name }}"
+          case "$TAG" in v*) ;; *) TAG="v${TAG}" ;; esac
+          gh release create "$TAG" \
             dist/*.apk dist/*.ipk dist/*.md5 dist/*.sha256 dist/checksums.txt \
             --title "v${VER} — apk+ipk 三架构" \
             --notes-file RELEASE_BODY.md
