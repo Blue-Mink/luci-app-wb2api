@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-2026.11.29.1052-2563eb?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-2026.12.07.1-2563eb?style=flat-square">
   <img alt="OpenWrt" src="https://img.shields.io/badge/OpenWrt-25.12%2B-blue?style=flat-square">
   <img alt="iStoreOS" src="https://img.shields.io/badge/iStoreOS-25.12-green?style=flat-square">
   <img alt="apk" src="https://img.shields.io/badge/apk-ADB-0f766e?style=flat-square">
@@ -124,8 +124,8 @@ UCI 配置在 `/etc/config/wb2api`（可用 `uci show wb2api` 查看）：
 ```bash
 git clone http://github.com:443/bluemink/luci-app-wb2api.git
 cd luci-app-wb2api
-./build.sh                      # 默认版本 2026.11.29.1052
-./build.sh 2026.11.29.1052      # 指定版本
+./build.sh                      # 默认版本 2026.12.07.1
+./build.sh 2026.12.07.1      # 指定版本
 ```
 
 产物：`bin/luci-app-wb2api_<VERSION>_x86_64.apk`（ADB 格式）。

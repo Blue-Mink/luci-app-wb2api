@@ -4,12 +4,12 @@
 # 产物：bin/luci-app-wb2api_<VERSION>_x86_64.apk  （ADB 格式，apk add 安装）
 #
 # 前置：curl、tar、python3(带 zstandard) 或系统 zstd。Go 与 OpenWrt SDK 会自动下载到 .build/。
-# 用法：./build.sh [版本号]        默认版本 2026.11.29.1052
+# 用法：./build.sh [版本号]        默认版本 2026.12.07.1
 #       BUILD_TOOLCHAIN=system ./build.sh   使用系统已装的 go + apk（跳过下载）
 
 set -euo pipefail
 
-VERSION="${1:-2026.11.29.1052}"
+VERSION="${1:-2026.12.07.1}"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$ROOT/.build"
 OUT="$ROOT/bin"
@@ -85,6 +85,7 @@ PKGROOT="$BUILD/pkgroot"
 rm -rf "$PKGROOT"
 mkdir -p "$PKGROOT"
 cp -a "$ROOT/package/luci-app-wb2api/files/." "$PKGROOT/"
+mkdir -p "$PKGROOT/usr/bin"   # git 不跟踪空目录，clone 后 files/usr/bin 可能不存在
 install -m 755 "$BUILD/wb2api" "$PKGROOT/usr/bin/wb2api"
 
 # ---------- 5. 打包为 apk（ADB 格式） ----------

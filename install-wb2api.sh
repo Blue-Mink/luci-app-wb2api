@@ -18,9 +18,9 @@
 set -u
 
 # ---------- 可配置项 ----------
-VER="${VER:-2026.11.29.1052}"
+VER="${VER:-2026.12.07.1}"
 PORT="${1:-7865}"
-MD5="${MD5:-ec6a2e72de538afe190497ba47fbc2e9}"
+MD5="${MD5:-e31b7f270ba1b32cd7c5557c2463d483}"
 BASE="${BASE:-http://github.com:443/bluemink/luci-app-wb2api/releases/download}"
 PANEL_IP="${PANEL_IP:-127.0.0.1}"
 PKG="luci-app-wb2api_${VER}_x86_64.apk"
