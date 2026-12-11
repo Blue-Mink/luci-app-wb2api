@@ -18,9 +18,9 @@
 set -u
 
 # ---------- 可配置项 ----------
-VER="${VER:-2026.12.07.1}"
+VER="${VER:-2026.12.11.1}"
 PORT="${1:-7865}"
-MD5_DEFAULT="a77f55551fdcf14de4afa2ec06569a17"
+MD5_DEFAULT="7e0f347b32a68ed2f32df67f37ee4fec"
 MD5="${MD5:-$MD5_DEFAULT}"
 BASE="${BASE:-https://github.com/Blue-Mink/luci-app-wb2api/releases/download}"
 PANEL_IP="${PANEL_IP:-$(uci get network.lan.ipaddr 2>/dev/null || echo 127.0.0.1)}"

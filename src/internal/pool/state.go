@@ -63,12 +63,14 @@ func (p *Pool) NoteSessionDeadWith(uid, reason string) bool {
 //
 // 只做标记，不改选号/罚号口径：这种号 chat 仍 200，禁用它等于自己先断服（issue #83）；
 // 但面板必须能把它和「冷却/限流」分开——前者等一等会自己好，后者等不到，只能在那天
-// 之前重新登录（issue #296）。清零点与 sessionDeadFails 相同：refresh 成功或人工复活。
-func (p *Pool) MarkRenewDead(uid string) {
+// 之前重新登录（issue #296）。清零点与 sessionDeadFails 相同：refresh 成功、人工复活、
+// 或热重载换上新凭证（issue #370）。kind 来自 upstream.RefreshDeadKind，供面板区分死法。
+func (p *Pool) MarkRenewDead(uid, kind string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if e, ok := p.byUID[uid]; ok && !e.renewDead {
+	if e, ok := p.byUID[uid]; ok {
 		e.renewDead = true
+		e.renewDeadKind = kind
 	}
 }
 
@@ -106,6 +108,7 @@ func (p *Pool) ClearSessionDead(uid string) {
 		}
 		// 走到这里说明 refresh 刚刚成功 ⇒ 续期链路又通了，「不可续期」标记必须撤掉。
 		e.renewDead = false
+		e.renewDeadKind = ""
 	}
 }
 
@@ -182,7 +185,7 @@ func (p *Pool) Resume(uid string) bool {
 	return true
 }
 
-// groupMaxRunes 分组标签长度上限。面板输入框同样限 24（与账号备注同口径），
+// groupMaxRunes 分组标签长度上限。面板输入框同样限 24（备注也走同一个上限），
 // 这里是服务端兜底：脚本直接灌超长值会在每次落盘时整份 state.json 变大。
 const groupMaxRunes = 24
 
@@ -204,6 +207,28 @@ func (p *Pool) SetGroup(uid, group string) bool {
 		return true
 	}
 	e.group = group
+	p.dirty.Store(true)
+	return true
+}
+
+// SetRemark 设置账号备注（空串 = 清除，幂等）。与 SetGroup 同形：纯管理维度，
+// 不参与选号 / 计费 / 鉴权；落 state.json，跨浏览器保留。
+// 返回 false 表示账号不存在。
+func (p *Pool) SetRemark(uid, remark string) bool {
+	remark = strings.TrimSpace(remark)
+	if r := []rune(remark); len(r) > groupMaxRunes {
+		remark = string(r[:groupMaxRunes])
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	e, ok := p.byUID[uid]
+	if !ok {
+		return false
+	}
+	if e.remark == remark {
+		return true
+	}
+	e.remark = remark
 	p.dirty.Store(true)
 	return true
 }
@@ -897,11 +922,13 @@ func (p *Pool) statusOf(uid string, e *entry) Status {
 		Cooling:              now.Before(e.until) || now.Before(e.breakerUntil),
 		SessionDeadFails:     e.sessionDeadFails,
 		RenewDead:            e.renewDead,
+		RenewDeadKind:        e.renewDeadKind,
 		AccessExpires:        accessExpiry(e),
 		Disabled:             e.disabled,
 		DisabledAt:           disabledAtRFC3339(e),
 		Paused:               e.paused,
 		Group:                e.group,
+		Remark:               e.remark,
 		SuccessCount:         e.successCount,
 		ErrTotal:             e.errTotal,
 		CheckinDone:          e.lastCheckinDay == cst.Day(now),
