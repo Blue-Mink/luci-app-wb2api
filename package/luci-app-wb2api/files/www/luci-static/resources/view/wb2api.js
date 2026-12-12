@@ -55,12 +55,6 @@ return view.extend({
 		o = s.option(form.DummyValue, '_version', '当前版本');
 		o.cfgvalue = function() { return status && status.version ? status.version : '-'; };
 
-		o = s.option(form.DummyValue, '_latest', '最新版本');
-		o.cfgvalue = function() { return status && status.latest_version ? status.latest_version : '-'; };
-
-		o = s.option(form.DummyValue, '_update', '更新可用');
-		o.cfgvalue = function() { return status && status.update_available ? '有新版本可升级' : '已是最新'; };
-
 		o = s.option(form.DummyValue, '_accounts', '账号数量');
 		o.cfgvalue = function() { return status && status.account_count != null ? String(status.account_count) : '0'; };
 
@@ -86,10 +80,11 @@ return view.extend({
 			btn.disabled = true;
 			return fetchJson(CHECK_URL, 'POST').then(function(r) {
 				if (!r || !r.ok) throw new Error('检查失败');
-				var same = (r.current === r.latest);
+				// 以面板的 update_available 为准，避免 fork 版本号与上游版本号字符串不等造成误报
+				var hasUpdate = !!r.update_available;
 				ui.addNotification(null, E('p', {}, [
-					'当前版本: ' + (r.current || '-') + '；最新版本: ' + (r.latest || '-') + '；',
-					E('em', same ? '已是最新' : '有更新可用，点“立即升级”安装')
+					'当前版本: ' + (r.current || '-') + '；',
+					E('em', hasUpdate ? '有更新可用，点“立即升级”安装' : '已是最新')
 				]), 'info');
 			}).catch(function(err) {
 				ui.addNotification(null, E('p', {}, [ (err && err.message ? err.message : String(err)) ]), 'danger');
