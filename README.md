@@ -176,7 +176,7 @@ BUILD_TOOLCHAIN=system ./build.sh
 
 ## 许可与致谢
 
-主程序源码镜像自 [misakano7545/workbuddy2api-panel](https://github.com/misakano7545/workbuddy2api-panel)（HEAD `b519ceb`），MIT 许可；版权链 Sliverkiss → linguo2625469 → misakano7545，完整 LICENSE 见 [`src/LICENSE`](src/LICENSE)。LuCI 管理界面与一键安装脚本为本仓库原创。项目整体遵循 [MIT License](LICENSE)。
+主程序源码镜像自 [misakano7545/workbuddy2api-panel](https://github.com/misakano7545/workbuddy2api-panel)（HEAD `6cc1616`），MIT 许可；版权链 Sliverkiss → linguo2625469 → misakano7545，完整 LICENSE 见 [`src/LICENSE`](src/LICENSE)。LuCI 管理界面与一键安装脚本为本仓库原创。项目整体遵循 [MIT License](LICENSE)。
 
 ---
 
