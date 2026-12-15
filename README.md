@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-2026.12.07.1-2563eb?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-2026.12.13.1-2563eb?style=flat-square">
   <img alt="OpenWrt" src="https://img.shields.io/badge/OpenWrt-25.12%2B-blue?style=flat-square">
   <img alt="iStoreOS" src="https://img.shields.io/badge/iStoreOS-25.12-green?style=flat-square">
   <img alt="apk" src="https://img.shields.io/badge/apk-ADB-0f766e?style=flat-square">
@@ -31,7 +31,7 @@
 
 **本仓库把两样东西合在一起，一次构建、一次安装：**
 
-1. **主程序**：wb2api 上游 Go 源码（完整镜像在 [`src/`](src/)，MIT 许可，保留原作者版权链）
+1. **主程序**：wb2api 上游 Go 源码（完整镜像在 [`src/`](src/)，已同步至上游 2026-12-13 main，MIT 许可，保留原作者版权链）
 2. **管理界面**：LuCI 插件（状态显示、配置、原生升级入口）
 
 产出 apk + ipk 两种包（每架构各一份），apk 用 `apk add`、ipk 用 `opkg install`，主程序和 LuCI 界面一起装好。
@@ -124,9 +124,9 @@ UCI 配置在 `/etc/config/wb2api`（可用 `uci show wb2api` 查看）：
 ```bash
 git clone https://github.com/Blue-Mink/luci-app-wb2api.git
 cd luci-app-wb2api
-./build.sh                                          # 默认 x86_64，版本 2026.12.07.1
-TARGET=aarch64_cortex-a53 ./build.sh 2026.12.07.1  # arm64（armsr/armv8）
-TARGET=arm_cortex-a7_neon-vfpv4 ./build.sh 2026.12.07.1  # armv7（armsr/armv7 eabi）
+./build.sh                                          # 默认 x86_64，版本 2026.12.13.1
+TARGET=aarch64_cortex-a53 ./build.sh 2026.12.13.1  # arm64（armsr/armv8）
+TARGET=arm_cortex-a7_neon-vfpv4 ./build.sh 2026.12.13.1  # armv7（armsr/armv7 eabi）
 ```
 
 产物：`bin/luci-app-wb2api_<VERSION>_<TARGET>.apk`（ADB 格式）和 `bin/luci-app-wb2api_<VERSION>-r1_<TARGET>.ipk`（opkg 格式）——**每个架构同时产出 apk + ipk 两种包**，按需选用：

@@ -10,13 +10,13 @@
 #
 # 前置：curl、tar、python3(带 zstandard) 或系统 zstd。Go 与 OpenWrt SDK 会自动下载到 .build/。
 # 用法：./build.sh [版本号]
-#       TARGET=aarch64_cortex-a53 ./build.sh 2026.12.07.1
-#       TARGET=arm_cortex-a7_neon-vfpv4 ./build.sh 2026.12.07.1
+#       TARGET=aarch64_cortex-a53 ./build.sh 2026.12.13.1
+#       TARGET=arm_cortex-a7_neon-vfpv4 ./build.sh 2026.12.13.1
 #       BUILD_TOOLCHAIN=system ./build.sh   使用系统已装的 go + apk（跳过下载，仅 x86_64）
 
 set -euo pipefail
 
-VERSION="${1:-2026.12.07.1}"
+VERSION="${1:-2026.12.13.1}"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$ROOT/.build"
 OUT="$ROOT/bin"
